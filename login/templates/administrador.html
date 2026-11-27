@@ -1,0 +1,152 @@
+{% extends 'nav_footer.html' %}
+
+{% block content %}
+
+
+<div class="p-10">
+
+    <h1 class="text-3xl font-bold">Panel de Administrador</h1>
+    <p class="mt-4">Bienvenido, {{ session["nombre"] }}</p>
+
+
+    <!-- Modal de registro -->
+    <dialog id="my_modal_1" class="modal">
+        <div class="modal-box">
+            <h3 class="text-lg font-bold" id="tituloModal">Registrar usuario</h3>
+            <div class="modal-action">
+                <form action="/registro" method="post">
+                    <div class="grid grid-cols-2">
+                        <input type="hidden" name="id_usuario" id="id_usuario">
+
+                        <label>Nombre:</label>
+                        <input type="text" name="nombre" id="nombre" class="input" required>
+
+                        <label>Apellido paterno:</label>
+                        <input type="text" name="apellido_p" id="apellido_p" class="input" required>
+
+                        <label>Apellido materno:</label>
+                        <input type="text" name="apellido_m" id="apellido_m" class="input" required>
+
+                        <label for="id_rol">Rol: </label>
+                        <select name="id_rol" id="id_rol" class="select">
+                            <option disabled selected>Elige un rol</option>
+                            <option value="1">Administrador</option>
+                            <option value="2">Usuario</option>
+                        </select>
+
+                        <label>Correo electrónico:</label>
+                        <input type="email" name="correo" id="correo" class="input" required>
+
+                        <label>Contraseña:</label>
+                        <input type="password" name="contraseña" id="contraseña" class="input validator" minlength="8"
+                            pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                            title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
+                            required>
+
+                        <p class="validator-hint">
+                            Must be more than 8 characters, including
+                            <br />At least one number
+                            <br />At least one lowercase letter
+                            <br />At least one uppercase letter
+                        </p>
+                    </div>
+                    <input type="submit" class="btn btn-success" id="botonEnviar" value="Registrar usuario">
+                    <button type="button" class="btn btn-outline" onclick="my_modal_1.close()">Cancelar</button>
+                </form>
+
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        function cargarModalEditar(id, nombre, apellido_p, apellido_m, correo, id_rol) {
+            document.getElementById("tituloModal").innerHTML = "Editar usuario";
+            document.getElementById("id_usuario").value = id;
+            document.getElementById("nombre").value = nombre;
+            document.getElementById("apellido_p").value = apellido_p;
+            document.getElementById("apellido_m").value = apellido_m;
+            document.getElementById("correo").value = correo;
+            document.getElementById("contraseña").value = "";
+            document.getElementById("id_rol").value = id_rol == "Administrador" ? "1" : "2";
+            document.getElementById("botonEnviar").value = "Guardar cambios";
+            my_modal_1.showModal();
+        }
+
+        function cargarModalRegistro() {
+            document.getElementById("tituloModal").innerHTML = "Registrar usuario";
+            document.getElementById("id_usuario").value = "";
+            document.getElementById("nombre").value = "";
+            document.getElementById("apellido_p").value = "";
+            document.getElementById("apellido_m").value = "";
+            document.getElementById("correo").value = "";
+            document.getElementById("contraseña").value = "";
+            document.getElementById("id_rol").value = "2";
+            document.getElementById("botonEnviar").value = "Registrar usuario";
+            my_modal_1.showModal();
+        }
+
+        function confirmarEliminacion(id) {
+            Swal.fire({
+                title: "Advertencia",
+                text: "¿Deseas eliminar este usuario? Esta acción no se puede deshacer.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Confirmar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "/eliminar?id=" + id;
+                }
+            });
+        }
+    </script>
+
+    <!-- Tabla de usuarios -->
+
+    <div>
+        <h2 class="text-xl font-bold">Usuario registrados</h2>
+
+        <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido Paterno</th>
+                        <th>Apellido Materno</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in listUsers %}
+                    <tr>
+                        <td>{{ usuario[0] }}</td>
+                        <td>{{ usuario[1] }}</td>
+                        <td>{{ usuario[2] }}</td>
+                        <td>{{ usuario[3] }}</td>
+                        <td>{{ usuario[4] }}</td>
+                        <td>{{ usuario[5] }}</td>
+                        <td>
+                            <button class="btn btn-info"
+                                onclick="cargarModalEditar('{{ usuario[0] }}', '{{ usuario[1] }}', '{{ usuario[2] }}', '{{ usuario[3] }}', '{{ usuario[4] }}', '{{ usuario[5] }}');">Editar</button>
+                            <!-- <a href=" /eliminar?id={{ usuario[0] }}" class="btn btn-warning">Eliminar</a> -->
+                            <button class="btn btn-warning"
+                                onclick="confirmarEliminacion('{{ usuario[0] }}')">Eliminar</button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td>No hay usuarios registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary" onclick="cargarModalRegistro()">Registrar usuario</button>
+    </div>
+</div>
+
+{% endblock %}

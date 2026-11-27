@@ -1,41 +1,35 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends 'nav_footer.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <title>Registro</title>
-</head>
+{% block content %}
 
-<body>
+<div class="p-10">
     <h1 class="text-4xl font-bold text-base-content">Formulario de registro</h1>
     <form action="/registro" method="post">
         <label>Nombre:</label>
-        <input type="text" name="nombre" required>
+        <input type="text" name="nombre" class="input" required>
         <br>
         <label>Apellido paterno:</label>
-        <input type="text" name="apellido_p" required>
+        <input type="text" name="apellido_p" class="input" required>
         <br>
         <label>Apellido materno:</label>
-        <input type="text" name="apellido_m" required>
+        <input type="text" name="apellido_m" class="input" required>
         <br>
         <label>Correo electrónico:</label>
-        <input type="email" name="correo" required>
+        <input type="email" name="correo" class="input" required>
         <br>
         <label>Contraseña:</label>
-        <input type="password" name="contraseña" required>
-        <br>
-        <label for="id_rol">Rol: </label>
-        <select name="id_rol" id="id_rol">
-            <option value="1">Administrador</option>
-            <option value="2">Usuario</option>
-        </select>
-        <br>
+        <input type="password" name="contraseña" class="input validator" minlength="8"
+            pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+            title="Must be more than 8 characters, including number, lowercase letter, uppercase letter" required>
+        <p class="validator-hint">
+            Must be more than 8 characters, including
+            <br />At least one number
+            <br />At least one lowercase letter
+            <br />At least one uppercase letter
+        </p>
         <input type="submit" class="btn btn-primary" value="Registrarse">
+        <a href="{{ url_for('home') }}" class="btn btn-info">Regresar al login</a>
     </form>
-    <a href="{{ url_for('home') }}"><button class="btn btn-accent">Regresar al login</button></a>
-</body>
+</div>
 
-</html>
+{% endblock %}
