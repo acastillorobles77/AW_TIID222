@@ -120,18 +120,22 @@ def login():
 
 @app.route("/usuario")
 def usuario():
-    return render_template("usuario.html")
-
-"""
-@app.route("/admin")
-def admin():
-    return render_template("admin.html")
-"""
+    if "id_usuario" not in session:
+        flash("Usuario no autenticado.")
+        return redirect(url_for("login"))
+    if session["rol"] == "Usuario":
+        cursor = mysql.connection.cursor()
+        cursor.execute("select * from productos")
+        productos = cursor.fetchall()
+        cursor.close()
+        return render_template("usuario.html", nombre=session["nombre"], listProductos=productos)
+    return "Acceso denegado.", 403
 
 @app.route("/admin")
 def admin():
 
     if "id_usuario" not in session:
+        flash("Usuario no autenticado.")
         return redirect(url_for("login"))
 
     if session.get("rol") != "Administrador":
@@ -158,8 +162,71 @@ def admin():
     return render_template(
         "administrador.html",
         nombre=session["nombre"],
-        listUsers=conUsuarios
+        listUsers=conUsuarios,
     )
+
+# Rutas para guardar lista de usuarios
+
+@app.route("/guardarProducto", methods=["POST"])
+def guardarProducto():
+    if session.get("rol") != "Usuario":
+        return "Acceso denegado.", 403
+    if request.method == "POST":
+        id_producto = request.form["id_producto"]
+        nombre = request.form["nombre_producto"]
+        descripcion = request.form["descripcion"]
+        precio = request.form["precio"]
+        if float(precio) < 1:
+            flash("El precio debe ser mínimo 1.")
+            return redirect(url_for("usuario"))
+        stock = request.form["stock"]
+        if int(stock) < 0:
+            flash("El stock debe ser mínimo cero.")
+            return redirect(url_for("usuario"))
+        print(nombre, descripcion, precio, stock)
+        cursor = mysql.connection.cursor()
+        if id_producto == "" or id_producto is None: # producto nuevo, registrar
+            print("Registrando producto nuevo")
+            sql = "select id_producto from productos where nombre = %s"
+            cursor.execute(sql, (nombre,))
+            if cursor.fetchone():
+                cursor.close()
+                flash("Este producto ya se encuentra registrado.")
+                return redirect(url_for("usuario")) # si el producto existe, regresar
+            sql = "insert into productos (nombre, descripcion, precio, stock) values (%s, %s, %s, %s)"
+            cursor.execute(sql, (nombre, descripcion, precio, stock,))
+            mysql.connection.commit()
+            cursor.close()
+            flash("Producto registrado exitosamente.")
+        else: # producto ya registrado, editar
+            print("Actualizar producto existente")
+            sql = "update productos set nombre=%s, descripcion=%s, precio=%s, stock=%s where id_producto=%s"
+            params = (nombre, descripcion, precio, stock, id_producto)
+            cursor.execute(sql, params)
+            mysql.connection.commit()
+            if cursor.rowcount > 0:
+                flash("El producto fue actualizado.")
+            else:
+                flash("No se pudo guardar los datos del producto.")
+            cursor.close()
+        return redirect(url_for("usuario"))
+    return "Error interno", 500
+
+@app.route("/eliminarProducto", methods=['GET'])
+def eliminarProducto():
+    if session.get("rol") != "Usuario":
+        return "Acceso denegado.", 403
+    if request.method == 'GET':
+        id_producto = request.args["id"]
+        cursor = mysql.connection.cursor()
+        cursor.execute("delete from productos where id_producto=%s", (id_producto,))
+        mysql.connection.commit()
+        if cursor.rowcount > 0:
+            flash("Producto eliminado.")
+        else:
+            flash("No se eliminó ningún producto.")
+        cursor.close()
+    return redirect(url_for("usuario"))
 
 @app.route("/logout")
 def logout():
