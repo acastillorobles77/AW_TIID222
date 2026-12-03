@@ -59,7 +59,7 @@
     </dialog>
 
     <script>
-        function cargarModalEditar(id, nombre, apellido_p, apellido_m, correo, id_rol) {
+        function cargarModalEditarUsuario(id, nombre, apellido_p, apellido_m, correo, id_rol) {
             document.getElementById("tituloModal").innerHTML = "Editar usuario";
             document.getElementById("id_usuario").value = id;
             document.getElementById("nombre").value = nombre;
@@ -72,7 +72,7 @@
             my_modal_1.showModal();
         }
 
-        function cargarModalRegistro() {
+        function cargarModalRegistroUsuario() {
             document.getElementById("tituloModal").innerHTML = "Registrar usuario";
             document.getElementById("id_usuario").value = "";
             document.getElementById("nombre").value = "";
@@ -85,7 +85,7 @@
             my_modal_1.showModal();
         }
 
-        function confirmarEliminacion(id) {
+        function confirmarEliminacionUsuario(id) {
             Swal.fire({
                 title: "Advertencia",
                 text: "¿Deseas eliminar este usuario? Esta acción no se puede deshacer.",
@@ -105,7 +105,7 @@
     <!-- Tabla de usuarios -->
 
     <div>
-        <h2 class="text-xl font-bold">Usuario registrados</h2>
+        <h2 class="text-xl font-bold">Usuarios registrados</h2>
 
         <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
             <table class="table">
@@ -131,10 +131,10 @@
                         <td>{{ usuario[5] }}</td>
                         <td>
                             <button class="btn btn-info"
-                                onclick="cargarModalEditar('{{ usuario[0] }}', '{{ usuario[1] }}', '{{ usuario[2] }}', '{{ usuario[3] }}', '{{ usuario[4] }}', '{{ usuario[5] }}');">Editar</button>
+                                onclick="cargarModalEditarUsuario('{{ usuario[0] }}', '{{ usuario[1] }}', '{{ usuario[2] }}', '{{ usuario[3] }}', '{{ usuario[4] }}', '{{ usuario[5] }}');">Editar</button>
                             <!-- <a href=" /eliminar?id={{ usuario[0] }}" class="btn btn-warning">Eliminar</a> -->
                             <button class="btn btn-warning"
-                                onclick="confirmarEliminacion('{{ usuario[0] }}')">Eliminar</button>
+                                onclick="confirmarEliminacionUsuario('{{ usuario[0] }}')">Eliminar</button>
                         </td>
                     </tr>
                     {% else %}
@@ -145,8 +145,8 @@
                 </tbody>
             </table>
         </div>
-        <button class="btn btn-primary" onclick="cargarModalRegistro()">Registrar usuario</button>
-    </div>
-</div>
+        <button class="btn btn-primary" onclick="cargarModalRegistroUsuario()">Registrar usuario</button>
 
-{% endblock %}
+    </div>
+
+    {% endblock %}

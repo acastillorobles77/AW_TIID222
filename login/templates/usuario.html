@@ -5,6 +5,123 @@
 <div class="p-10">
     <h1 class="text-3xl font-bold">Panel de usuario</h1>
     <p class="mt-4">Bienvenido, {{ session["nombre"] }}</p>
+
+    <!-- Modal de registro -->
+    <dialog id="my_modal_2" class="modal">
+        <div class="modal-box">
+            <h3 class="text-lg font-bold" id="tituloModalProductos">Registrar producto</h3>
+            <div class="modal-action">
+                <form action="/guardarProducto" method="post">
+                    <div class="grid grid-cols-2">
+                        <input type="hidden" name="id_producto" id="id_producto">
+
+                        <label>Nombre:</label>
+                        <input type="text" name="nombre_producto" id="nombre_producto" class="input" required>
+
+                        <label>Descripción:</label>
+                        <input type="text" name="descripcion" id="descripcion" class="input" required>
+
+                        <label>Precio:</label>
+                        <input type="number" name="precio" id="precio" class="input" required>
+
+                        <label>Stock:</label>
+                        <input type="number" name="stock" id="stock" class="input" required>
+
+
+                    </div>
+                    <input type="submit" class="btn btn-success" id="botonGuardarProducto" value="Guardar producto">
+                    <button type="button" class="btn btn-outline" onclick="my_modal_2.close()">Cancelar</button>
+                </form>
+
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        // Funciones de los productos
+
+        function cargarModalEditarProducto(id, nombre, descripcion, precio, stock) {
+            document.getElementById("tituloModalProductos").innerHTML = "Editar producto";
+            document.getElementById("id_producto").value = id;
+            document.getElementById("nombre_producto").value = nombre;
+            document.getElementById("descripcion").value = descripcion;
+            document.getElementById("precio").value = precio;
+            document.getElementById("stock").value = stock;
+            document.getElementById("botonGuardarProducto").value = "Guardar cambios";
+            my_modal_2.showModal();
+        }
+
+        function cargarModalRegistroProducto() {
+            document.getElementById("tituloModalProductos").innerHTML = "Registrar producto";
+            document.getElementById("id_producto").value = "";
+            document.getElementById("nombre_producto").value = "";
+            document.getElementById("descripcion").value = "";
+            document.getElementById("precio").value = "";
+            document.getElementById("stock").value = "";
+            document.getElementById("botonGuardarProducto").value = "Guardar cambios";
+            my_modal_2.showModal();
+        }
+
+        function confirmarEliminacionProducto(id) {
+            Swal.fire({
+                title: "Advertencia",
+                text: "¿Deseas eliminar este producto? Esta acción no se puede deshacer.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Confirmar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "/eliminarProducto?id=" + id;
+                }
+            });
+        }
+    </script>
+
+    <!-- Tabla de productos -->
+
+    <div>
+        <h2 class="text-xl font-bold">Productos registrados</h2>
+
+        <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in listProductos %}
+                    <tr>
+                        <td>{{ producto[0] }}</td>
+                        <td>{{ producto[1] }}</td>
+                        <td>{{ producto[2] }}</td>
+                        <td>$ {{ producto[3] }}</td>
+                        <td>{{ producto[4] }} unidades disponible(s)</td>
+                        <td>
+                            <button class="btn btn-info"
+                                onclick="cargarModalEditarProducto('{{ producto[0] }}', '{{ producto[1] }}', '{{ producto[2] }}', '{{ producto[3] }}', '{{ producto[4] }}');">Editar</button>
+                            <button class="btn btn-warning"
+                                onclick="confirmarEliminacionProducto('{{ producto[0] }}')">Eliminar</button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td>No hay productos registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <button class="btn btn-primary" onclick="cargarModalRegistroProducto()">Registrar producto</button>
+
 </div>
 
 {% endblock %}
